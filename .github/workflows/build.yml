@@ -63,8 +63,6 @@ jobs:
             manylinux: manylinux_2_28
             matrix: '3.14'
         arch:
-          - name: ARM
-            matrix: arm
           - name: Intel
             matrix: intel
           - name: RISC-V
@@ -74,14 +72,6 @@ jobs:
           # only specify the `matrix:` entry.  The super linter complains so for now
           # all entries are included to avoid that.  Reported at
           # https://github.com/github/super-linter/issues/3016
-          - os:
-              name: Windows
-              matrix: windows
-              runs-on:
-                intel: [windows-latest]
-            arch:
-              name: ARM
-              matrix: arm
           - os:
               name: macOS
               matrix: macos

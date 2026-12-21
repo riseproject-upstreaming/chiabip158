@@ -44,21 +44,11 @@ jobs:
             runs-on:
               intel: [windows-latest]
         arch:
-          - name: ARM
-            matrix: arm
           - name: Intel
             matrix: intel
           - name: RISC-V
             matrix: riscv
         exclude:
-          - os:
-              name: Windows
-              matrix: windows
-              runs-on:
-                intel: [windows-latest]
-            arch:
-              name: ARM
-              matrix: arm
           - os:
               name: macOS
               matrix: macos
