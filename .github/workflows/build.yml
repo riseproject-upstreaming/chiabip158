@@ -40,6 +40,7 @@ jobs:
             runs-on:
               arm: [Linux, ARM64]
               intel: [ubuntu-latest]
+              riscv: [ubuntu-24.04-riscv]
           - name: Windows
             matrix: windows
             runs-on:
@@ -66,6 +67,8 @@ jobs:
             matrix: arm
           - name: Intel
             matrix: intel
+          - name: RISC-V
+            matrix: riscv
         exclude:
           # Only partial entries are required here by GitHub Actions so generally I
           # only specify the `matrix:` entry.  The super linter complains so for now
@@ -79,6 +82,26 @@ jobs:
             arch:
               name: ARM
               matrix: arm
+          - os:
+              name: macOS
+              matrix: macos
+              runs-on:
+                arm: [macOS, ARM64]
+                intel: [macos-15-intel]
+              cibw-archs-macos:
+                arm: arm64
+                intel: x86_64
+            arch:
+              name: RISC-V
+              matrix: riscv
+          - os:
+              name: Windows
+              matrix: windows
+              runs-on:
+                intel: [windows-latest]
+            arch:
+              name: RISC-V
+              matrix: riscv
     steps:
     - name: Clean workspace
       uses: Chia-Network/actions/clean-workspace@main
@@ -89,8 +112,15 @@ jobs:
         fetch-depth: 0
 
     - uses: Chia-Network/actions/setup-python@main
+      if: matrix.arch.matrix != 'riscv'
       with:
         python-version: ${{ matrix.python.major-dot-minor }}
+
+    - uses: actions/setup-python@v7.1.0
+      if: matrix.arch.matrix == 'riscv'
+      with:
+        python-version: ${{ matrix.python.major-dot-minor }}
+        mirror: https://raw.githubusercontent.com/riseproject-dev/python-versions/main
 
     - name: Install pipx
       run: |
@@ -108,8 +138,9 @@ jobs:
         CIBW_SKIP: 'cp31?t-* *-manylinux_i686 *-win32 *-musllinux_*'
         CIBW_MANYLINUX_AARCH64_IMAGE: ${{ matrix.python.manylinux }}
         CIBW_MANYLINUX_X86_64_IMAGE: ${{ matrix.python.manylinux }}
+        CIBW_MANYLINUX_RISCV64_IMAGE: manylinux_2_39
         CIBW_BEFORE_ALL_LINUX: >
-          yum -y install gcc-c++
+          if command -v yum >/dev/null 2>&1; then yum -y install gcc-c++; fi
           && uname -a
         CIBW_BEFORE_BUILD_LINUX: python -m pip install --upgrade pip
         CIBW_ARCHS_MACOS: ${{ matrix.os.cibw-archs-macos[matrix.arch.matrix] }}
