@@ -38,24 +38,34 @@ jobs:
             runs-on:
               arm: [Linux, ARM64]
               intel: [ubuntu-latest]
+              riscv: [ubuntu-24.04-riscv]
           - name: Windows
             matrix: windows
             runs-on:
               intel: [windows-latest]
         arch:
-          - name: ARM
-            matrix: arm
           - name: Intel
             matrix: intel
+          - name: RISC-V
+            matrix: riscv
         exclude:
+          - os:
+              name: macOS
+              matrix: macos
+              runs-on:
+                arm: [macOS, ARM64]
+                intel: [macos-15-intel]
+            arch:
+              name: RISC-V
+              matrix: riscv
           - os:
               name: Windows
               matrix: windows
               runs-on:
                 intel: [windows-latest]
             arch:
-              name: ARM
-              matrix: arm
+              name: RISC-V
+              matrix: riscv
     defaults:
       run:
         working-directory: ./rust-bindings
@@ -67,9 +77,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Install Clang on Ubuntu ARM
-        if: matrix.os.name == 'Ubuntu' && matrix.arch.name == 'ARM'
-        run: sudo apt-get install -y clang
+      - name: Install Clang on Ubuntu ARM and RISC-V
+        if: matrix.os.name == 'Ubuntu' && (matrix.arch.name == 'ARM' || matrix.arch.name == 'RISC-V')
+        run: sudo apt-get update && sudo apt-get install -y clang
 
       - name: Install LLVM 22 on Windows
         if: matrix.os.name == 'Windows'
